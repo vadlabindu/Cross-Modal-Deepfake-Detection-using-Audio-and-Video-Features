@@ -1,0 +1,140 @@
+
+1. Dataset Preparation
+
+    Dataset is organized into four classes:
+
+	- FakeVideo-FakeAudio
+	- FakeVideo-RealAudio
+	- RealVideo-FakeAudio
+	- RealVideo-RealAudio
+    File paths and labels are collected into a DataFrame.
+    Class distribution is analyzed and visualized.
+
+2. Data Preprocessing
+
+  2.1 Video Processing
+
+    Each video is processed using OpenCV.
+    Frames are extracted uniformly across the video.
+    Frames are:
+
+	- Resized to 224×224
+	- Normalized (scaled between 0 and 1)
+    Fixed number of frames (temporal consistency maintained).
+
+  2.2 Audio Processing
+
+    Audio is extracted from video using MoviePy.
+    Converted to mono signal.
+    Mel Spectrogram is generated using Librosa.
+    Spectrogram resized to fixed dimensions.
+
+3. Dataset Loader
+
+    Custom PyTorch Dataset is implemented.
+    Each sample returns:
+
+	- Video tensor (T × C × H × W)
+	- Audio tensor (1 × H × W)
+	- Corresponding label
+    Data is split into:
+
+	- Training set (80%)
+	- Testing set (20%)
+
+4. Model Architectures
+
+  4.1 ResNet18-LSTM Multimodal Model (ResNet18-LSTM-MM)
+
+    Video:
+
+	- Feature extraction using ResNet18 (pretrained)
+	- Temporal modeling using LSTM
+    Audio:
+
+	- CNN-based feature extractor
+    Fusion:
+
+	- Concatenation of video and audio features
+	- Fully connected layers for classification
+
+
+  4.2 Lightweight CNN + Temporal Average Pooling Model (LiteCNN-TAP-MM)
+
+    Video:
+
+	- Lightweight CNN for feature extraction
+	- Temporal average pooling (no sequence model)
+    Audio:
+
+	- Lightweight CNN
+    Fusion:
+
+	- Concatenation of features
+	- Fully connected layers
+
+
+5. Model Training
+
+    Loss Function: CrossEntropyLoss
+    Optimizer: Adam (learning rate = 1e-4)
+    Training performed for multiple epochs
+    Metrics monitored:
+
+	- Training Accuracy
+	- Validation Accuracy
+    Best model saved based on validation accuracy
+
+6. Model Evaluation
+
+    Predictions generated on test dataset
+    Evaluation metrics:
+
+	- Accuracy
+	- Precision
+	- Recall
+	- F1 Score
+    Confusion matrix plotted
+    Classification report generated
+
+7. Model Comparison
+
+    Two models compared:
+
+	- ResNet18-LSTM-MM
+	- LiteCNN-TAP-MM
+    Metrics compared using:
+
+	- Tabular format
+	- Bar graph visualization
+    Trade-off observed:
+
+	- High accuracy vs computational efficiency
+
+8. Deployment (Flask Web Application)
+
+    Flask-based web interface developed
+    User uploads video file
+    System performs:
+
+	- Frame extraction
+	- Audio feature extraction
+	- Model inference
+    Output displayed:
+
+	- Uploaded video preview
+	- Predicted class label
+
+9. Final Outcome
+
+    Multimodal system effectively detects deepfake combinations
+    Demonstrates:
+
+	- Importance of audio + video fusion
+	- Trade-off between accuracy and speed
+    Suitable for:
+
+	- Research (ResNet18-LSTM-MM)
+	- Real-time deployment (LiteCNN-TAP-MM)
+
+
